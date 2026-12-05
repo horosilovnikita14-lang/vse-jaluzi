@@ -409,3 +409,18 @@ dialog .button { min-height: 46px; background: var(--button); color: var(--butto
 
 .controls { box-shadow: inset 0 0 0 1px var(--rule); }
 .model[aria-pressed="true"] { border-color: #936b30; }
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .read-word {
+    --edge: clamp(0%, calc((var(--read, 10000) - var(--start)) * 100% / var(--length)), 100%);
+    background: linear-gradient(90deg, currentColor var(--edge), #818482 var(--edge));
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.blinds .product-banner-art { inset: 4% 2% 4% 48%; }
+.blinds .product-banner-art img { object-position: center; }
+@media (max-width:740px) {
+  .blinds .product-banner-art { inset:auto; margin:18px 5% 0; }
+}
