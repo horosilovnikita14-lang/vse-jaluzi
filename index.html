@@ -10,7 +10,12 @@
   <link rel="stylesheet" href="csn-hero.css">
   <link rel="stylesheet" href="entry-motion.css">
   <script src="site-navigation.js" defer></script>
+  <link rel="stylesheet" href="blind-hero.css">
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="assets/blind-grain.js"></script>
+  <script defer src="blind-hero.js"></script>
   <script src="motion.js" defer></script>
+  <script defer src="comparison-render.js"></script>
   <script src="main.js" defer></script>
   <script src="scroll-text.js" defer></script>
 </head>
@@ -44,19 +49,18 @@
 </header>
 
   <main id="main">
-    <section aria-labelledby="title" class="home-hero wrap" data-hero-intro>
-<div class="hero-copy">
-<div class="hero-content"><h1 id="title">Жалюзи и шторы <span class="h1-muted">по размеру вашего окна</span></h1><p>Изготавливаем в Новосибирске. Подберём крепление и ткань с нужным светопропусканием.</p></div>
-<div class="hero-action hero-actions">
-          <a class="button primary" href="#compare">Подобрать жалюзи</a>
-        </div>
-</div>
-<figure class="hero-photo"><img class="hero-image" src="assets/open-zebra.png" alt="Визуализация трёх окон с зелёными шторами «Зебра». Левая створка открыта внутрь." fetchpriority="high"></figure>
-</section>
+    <section class="blind-hero wrap" aria-labelledby="title">
+      <canvas class="blind-hero-scene" aria-hidden="true"></canvas>
+      <div class="blind-hero-copy">
+        <h1 id="title"><span>Жалюзи и шторы</span> <span>по размеру вашего окна</span></h1>
+        <p>Изготавливаем в Новосибирске. Подберём крепление и ткань с нужным светопропусканием.</p>
+        <a class="button primary" href="#compare">Подобрать жалюзи</a>
+      </div>
+    </section>
 
     <section class="wrap product-banner" aria-labelledby="banner-title">
       <div class="product-banner-copy"><h2 id="banner-title">Когда солнца слишком много</h2><p>Ламели можно повернуть, чтобы убрать блики и сохранить дневной свет. У рулонных штор освещённость зависит от плотности ткани.</p></div>
-      <div class="product-banner-art" data-reveal><img src="assets/wood-blind-complete.png" alt="" decoding="async"></div>
+      <div class="product-banner-art" data-reveal><img src="assets/banner-wood-blind.png" width="1277" height="869" alt="" decoding="async"></div>
     </section>
 
     <section class="wrap work-section comparison" id="compare" aria-labelledby="compare-title">

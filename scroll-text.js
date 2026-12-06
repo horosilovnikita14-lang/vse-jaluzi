@@ -1,12 +1,12 @@
-// Map each word's position in the text to the same scroll interval as the CSN letter reveal.
+// A soft reading edge travels through the existing words in document order.
 (() => {
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const active = new Set();
-  const lengths = new Map();
+  const selector = '.product-banner-copy h2, .product-banner-copy p, #compare-title, .model-description h3, .model-description p';
+  const paragraphs = new Map();
   let frame = 0;
-  const selector = '.hero-content h1, .hero-content p, .product-banner-copy h2, .product-banner-copy p, .mosaic-heading h2, .mosaic-copy h3, .mosaic-copy p, #compare-title, .model-description h3, .model-description p';
-  function prepare(el) {
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let previousTime = 0;
+
+  function prepare(element) {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     let offset = 0;
@@ -19,46 +19,64 @@
         word.style.setProperty('--start', offset);
         word.style.setProperty('--length', part.length);
         word.textContent = part;
-        offset += part.length;
         fragment.append(word);
+        offset += part.length;
       }
       node.replaceWith(fragment);
     }
-    lengths.set(el,offset);
+    const progress = paragraphs.get(element)?.progress ?? null;
+    paragraphs.set(element, {length: offset, progress, ink: ''});
   }
-  function draw() {
+
+  function draw(now) {
     frame = 0;
-    const h = document.documentElement.clientHeight;
-    const bottomRatio = innerWidth <= 700 ? .72 : .48;
-    for (const el of active) {
-      const box = el.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (.9*h-box.top) / (box.height + (.9-bottomRatio)*h)));
-      el.style.setProperty('--read', (lengths.get(el) * p).toFixed(2));
+    const viewport = document.documentElement.clientHeight;
+    const maxScroll = Math.max(0, document.scrollingElement.scrollHeight - viewport);
+    const scroll = Math.min(maxScroll, Math.max(0, window.scrollY));
+    const step = 1 - Math.exp(-Math.min(now - previousTime, 50) / 78);
+    previousTime = now;
+    let moving = false;
+    for (const [element, state] of paragraphs) {
+      const box = element.getBoundingClientRect();
+      const top = box.top + window.scrollY;
+      // Leave space to finish even if this paragraph is in the last viewport.
+      const end = Math.min(top + box.height - viewport * .51, maxScroll - 24);
+      const start = Math.min(top - viewport * .93, end - viewport * .29);
+      const target = Math.max(0, Math.min(1, (scroll - start) / (end - start)));
+      if (state.progress === null || Math.abs(target - state.progress) < .001) {
+        state.progress = target;
+      } else {
+        state.progress += (target - state.progress) * step;
+        moving = true;
+      }
+      // Include the full feather on both ends so the first and last letters settle.
+      const ink = (state.progress * (state.length + 8) - 4).toFixed(3);
+      if (ink !== state.ink) {
+        element.style.setProperty('--read', ink);
+        state.ink = ink;
+      }
     }
+    if (moving) frame = requestAnimationFrame(draw);
   }
-  function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
-  const visible = new IntersectionObserver(entries => {
-    for (const {target,isIntersecting} of entries) {
-      if (isIntersecting) active.add(target);
-      else active.delete(target);
-    }
-    schedule();
-  }, {rootMargin:'15% 0px'});
-  const elements = [...document.querySelectorAll(selector)];
-  for (const el of elements) {
-    prepare(el);
-    visible.observe(el);
+
+  function schedule() {
+    if (frame) return;
+    previousTime = performance.now() - 16;
+    frame = requestAnimationFrame(draw);
   }
-  // The comparison selects a model by replacing these text nodes.
-  const updates = new MutationObserver(records => {
-    for (const el of new Set(records.map(r => r.target))) {
-      if (!el.querySelector('.read-word')) prepare(el);
+
+  document.querySelectorAll(selector).forEach(prepare);
+  const changes = new MutationObserver(records => {
+    for (const element of new Set(records.map(record => record.target))) {
+      if (!element.querySelector('.read-word')) prepare(element);
     }
     schedule();
   });
-  document.querySelectorAll('.model-description h3, .model-description p').forEach(el => updates.observe(el,{childList:true}));
-  document.fonts.ready.then(schedule);
+  document.querySelectorAll('.model-description h3, .model-description p')
+    .forEach(el => changes.observe(el, {childList:true}));
+  new ResizeObserver(schedule).observe(document.body);
   addEventListener('scroll', schedule, {passive:true});
   addEventListener('resize', schedule);
-  preference.addEventListener('change', schedule);
+  document.fonts.ready.then(schedule);
+  draw(performance.now());
 })();

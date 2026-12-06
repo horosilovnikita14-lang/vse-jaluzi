@@ -1,0 +1,86 @@
+.blind-hero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: clamp(470px, 43vw, 710px);
+  margin-top: clamp(14px, 2vw, 30px);
+  border-radius: var(--radius);
+  color: #fffaf3;
+  background: #533720 url("assets/hero-rest-wide.jpg") center / cover;
+}
+.blind-hero-scene, .blind-hero::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.blind-hero::after {
+  content: "";
+  background: linear-gradient(90deg, rgb(20 13 9 / 48%), rgb(24 16 11 / 35%) 45%, transparent 85%);
+}
+.blind-hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(54px, 6vw, 100px) clamp(28px, 7vw, 116px);
+  font-family: "CSN Manrope", Manrope, sans-serif;
+}
+.blind-hero h1 {
+  margin: 0;
+  max-width: 20ch;
+  font: 600 clamp(42px, 4.55vw, 82px)/1.04 "CSN Manrope", Manrope, sans-serif;
+  letter-spacing: -.055em;
+}
+.blind-hero h1 span {display: block;}
+.blind-hero h1 span + span {color: #f2e5d3;}
+.blind-hero p {max-width: 39ch; margin: 24px 0 30px; color: #faf4ec; font-size: clamp(16px, 1.18vw, 21px); line-height: 1.55;}
+.blind-hero .button {background: #f6e8d2; color: #302519; min-height: 50px; padding: 12px 25px;}
+.blind-hero .button:hover {background: #ffefd7;}
+.blind-hero .button:focus-visible {outline-color: white;}
+@keyframes blind-copy-in {
+  from {opacity: 0; transform: translateY(11px);}
+  to {opacity: 1; transform: none;}
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blind-hero.is-lowering :is(h1 span, p, .button) {
+    animation: blind-copy-in .62s cubic-bezier(.18,.65,.25,1) var(--cue,1.05s) backwards;
+  }
+  .blind-hero h1 span + span {--cue: 1.27s;}
+  .blind-hero p {--cue: 1.53s;}
+  .blind-hero .button {--cue: 1.75s;}
+  .blind-hero:focus-within .blind-hero-copy * {animation: none;}
+}
+@media (max-width: 700px) {
+  .blind-hero {min-height: clamp(425px, 58svh, 560px); margin-top: 12px;}
+  .blind-hero {background-image: url("assets/hero-rest-phone.jpg");}
+  .blind-hero-copy {padding: 48px clamp(22px, 6.7vw, 40px);}
+  .blind-hero h1 {font-size: clamp(36px, 8.7vw, 52px);}
+  .blind-hero p {margin: 20px 0 26px;}
+  .blind-hero::after {background: linear-gradient(90deg,#21160f88,#21160f44);}
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blind-hero.is-preparing {background: #5b6146 url("assets/hero-daylight.jpg") center / cover;}
+  .blind-hero.is-preparing .blind-hero-copy {opacity: 0;}
+}
+.blind-hero.has-blind-model {
+  background: linear-gradient(rgb(38 32 22 / var(--glazing-shade, .08)), rgb(38 32 22 / var(--glazing-shade, .08))), url("assets/hero-daylight.jpg") 55% center / cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blind-hero.blind-fallback { background: #5b6146 url("assets/hero-daylight.jpg") 55% center / cover; }
+  .blind-fallback::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--rest-photo, url("assets/hero-rest-wide.jpg")) center / cover;
+    clip-path: inset(0 0 100%);
+  }
+  .blind-fallback.is-lowering::before { animation: blind-lower-fallback 2.4s cubic-bezier(.42,0,.2,1) both; }
+}
+@media (max-width:700px) { .blind-fallback { --rest-photo: url("assets/hero-rest-phone.jpg"); } }
+@keyframes blind-lower-fallback {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0); }
+}

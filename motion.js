@@ -1,47 +1,5 @@
 const page = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const desktop = window.matchMedia('(min-width: 801px)');
-const heroPhoto = document.querySelector('.hero-photo');
-const heroImage = heroPhoto.querySelector('.hero-image');
-
-// One photograph and one continuous silhouette. Both contours are expressed
-// in the image coordinate space, so the open casement cannot detach on resize.
-const sash = [[68,74],[72,70],[82,69],[82,40],[90,36],[101,41],
-  [430,228],[433,237],[434,985],[431,994],[108,1164],[101,1165],
-  [89,1170],[83,1167],[82,1144],[69,1142]];
-
-function fitHeroPhoto() {
-  const width = heroPhoto.clientWidth;
-  const height = heroPhoto.clientHeight;
-  if (!width || !height || !heroImage.naturalWidth) return;
-  if (!desktop.matches) {
-    heroImage.removeAttribute('style');
-    return;
-  }
-
-  const scale = Math.max(width / (1254 - 147), height / 1254);
-  const x = width - 1254 * scale;
-  const y = Math.max(height - 1254 * scale, Math.min(0, height / 2 - 602 * scale));
-  const left = -x, top = -y, right = left + width, bottom = top + height;
-  const radius = Math.min(29, width * .042);
-  const rect = [
-    'M', left + radius, top, 'H', right - radius, 'Q', right, top, right, top + radius,
-    'V', bottom - radius, 'Q', right, bottom, right - radius, bottom,
-    'H', left + radius, 'Q', left, bottom, left, bottom - radius,
-    'V', top + radius, 'Q', left, top, left + radius, top, 'Z'
-  ].join(' ');
-  const contour = sash.map(([sx, sy], i) => (i ? 'L' : 'M') + sx * scale + ' ' + sy * scale).join(' ') + ' Z';
-  Object.assign(heroImage.style, {
-    width: 1254 * scale + 'px', height: 1254 * scale + 'px',
-    left: x + 'px', top: y + 'px', clipPath: "path('" + rect + ' ' + contour + "')"
-  });
-}
-
-if (typeof ResizeObserver === 'function') new ResizeObserver(fitHeroPhoto).observe(heroPhoto);
-heroImage.addEventListener('load', fitHeroPhoto);
-desktop.addEventListener('change', fitHeroPhoto);
-if (heroImage.complete) fitHeroPhoto();
-
 const revealItems = document.querySelectorAll('[data-reveal]');
 const inkText = document.querySelector('[data-scroll-ink]');
 const words = inkText ? inkText.textContent.trim().split(/\s+/) : [];
